@@ -16,6 +16,8 @@ Open **Project Settings > Plugins > Tonemapping Plugin V**:
 | Tonemapper | ACES (engine default), AgX, Reinhard, Linear (no tonemapping) |
 | AgX Look (AgX only) | Default, Golden, Punchy, Volker |
 
+![Tonemapping Plugin V in Project Settings, with Tonemapper set to AgX and Agx Look set to Volker](images/project-settings.png)
+
 Changing a setting runs `RecompileShaders Changed`, so the result shows up in the viewport without restarting. The values are saved to `Config/DefaultEngine.ini`:
 
 ```ini
@@ -23,6 +25,12 @@ Changing a setting runs `RecompileShaders Changed`, so the result shows up in th
 Tonemapper=AgX
 AgxLook=Volker
 ```
+
+## Comparison
+
+The same scene at different times of day under different tonemapper settings:
+
+![Grid comparing the same scene at different times of day under different tonemapper settings](images/tonemapper-comparison.webp)
 
 ## Editing the shader
 
