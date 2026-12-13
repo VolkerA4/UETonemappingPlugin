@@ -1,8 +1,8 @@
 using UnrealBuildTool;
 
-public class CombineLUTsOverride : ModuleRules
+public class TonemappingPluginV : ModuleRules
 {
-	public CombineLUTsOverride(ReadOnlyTargetRules Target) : base(Target)
+	public TonemappingPluginV(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "Projects" });

@@ -1,11 +1,11 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
-// Modified by TonemapOverride Plugin und moi (VolkerA4)
+// Modified by Tonemapping Plugin V und moi (VolkerA4)
 
 /*=============================================================================
 	PostProcessCombineLUTs.usf: Filter pixel shader source.
 	
 	This file shadows Engine/Shaders/Private/PostProcessCombineLUTs.usf.
-	The TonemapOverride plugin injects custom tonemapping operators at the
+	The Tonemapping Plugin V injects custom tonemapping operators at the
 	LUT baking stage (FilmToneMap call), so color grading works properly.
 
 	Note: Any changes to device encoding logic in CombineLUTsCommon() must
@@ -16,21 +16,23 @@
 #include "PostProcessCommon.ush"
 #include "TonemapCommon.ush"
 
-// Values:
-//   0 = ACES Filmic (engine default FilmToneMap)
-//   1 = AgX (Punchy)
+// Both values are set in Project Settings > Plugins > Tonemapping Plugin V.
+// The plugin defines them at the top of the in-memory copy it serves; the
+// defaults below only apply if this file is compiled some other way.
+
+// Tonemapper:
+//   0 = ACES (engine default FilmToneMap)
+//   1 = AgX (look chosen by AGX_LOOK)
 //   2 = Reinhard
 //   3 = Linear (no tonemapping)
-//   4 = Custom (see TonemapCustom.ush)
-
-// TODO: Read this from project settings. For now, set it manually here:
 #ifndef CUSTOM_TONEMAP_MODE
-	#define CUSTOM_TONEMAP_MODE 1  // Change this to switch tonemappers
+	#define CUSTOM_TONEMAP_MODE 1
 #endif
 
-// 0: Default, 1: Golden, 2: Punchy, 3: Custom
-
-#define AGX_LOOK 3
+// AgX look: 0 = Default, 1 = Golden, 2 = Punchy, 3 = Volker
+#ifndef AGX_LOOK
+	#define AGX_LOOK 3
+#endif
 
 // ──────────────────────────────────────────────────────────────────────────────
 
@@ -282,7 +284,7 @@ float3 AgxLook(float3 val)
 	power = float3(1.35, 1.35, 1.35);
 	sat = 1.4;
 #elif AGX_LOOK == 3
-	// Custom 
+	// Volker
 	slope = float3(1.0, 1.0, 1.0);
 	power = float3(1.0, 1.0, 1.0);
 	sat = 1.25;
@@ -342,37 +344,6 @@ float3 ACESFilmicAP1(float3 ColorAP1)
 	return mul(sRGB_2_AP1, LinearSRGB);
 }
 
-float3 CustomTonemapOperator(float3 LinearColor)
-{
-	// ── Example: Uncharted 2 / Hable filmic curve ─────────────────────────────
-	// Reference: http://filmicworlds.com/blog/filmic-tonemapping-operators/
-	//
-	// Feel free to replace this with anything you like.
-
-	float3 x = LinearColor;
-
-	// Hable curve constants
-	const float A = 0.15f;  // Shoulder strength
-	const float B = 0.50f;  // Linear strength
-	const float C = 0.10f;  // Linear angle
-	const float D = 0.20f;  // Toe strength
-	const float E = 0.02f;  // Toe numerator
-	const float F = 0.30f;  // Toe denominator
-	const float W = 11.2f;  // Linear white point
-
-	// Apply the curve
-	float3 Numerator   = x * (A * x + C * B) + D * E;
-	float3 Denominator = x * (A * x + B)     + D * F;
-	float3 Mapped      = Numerator / Denominator - E / F;
-
-	// Normalise by white point
-	const float WhiteNum   = W * (A * W + C * B) + D * E;
-	const float WhiteDenom = W * (A * W + B)     + D * F;
-	const float WhiteScale = 1.0f / (WhiteNum / WhiteDenom - E / F);
-
-	return saturate(Mapped * WhiteScale);
-}
-
 // Custom tonemap dispatcher - replaces FilmToneMap()
 float3 CustomFilmToneMap(float3 ColorAP1)
 {
@@ -385,15 +356,6 @@ float3 CustomFilmToneMap(float3 ColorAP1)
 	#elif CUSTOM_TONEMAP_MODE == 3
 		// Linear (no tonemapping)
 		return saturate(ColorAP1);
-	#elif CUSTOM_TONEMAP_MODE == 4
-		// Custom (user-defined in TonemapCustom.ush)
-		// Convert to sRGB for custom operator
-		const float3x3 AP1_2_sRGB = mul( XYZ_2_sRGB_MAT, mul( D60_2_D65_CAT, AP1_2_XYZ_MAT ) );
-		float3 LinearSRGB = mul(AP1_2_sRGB, ColorAP1);
-		LinearSRGB = CustomTonemapOperator(LinearSRGB);
-		// Convert back to AP1
-		const float3x3 sRGB_2_AP1 = mul( XYZ_2_AP1_MAT, mul( D65_2_D60_CAT, sRGB_2_XYZ_MAT ) );
-		return mul(sRGB_2_AP1, LinearSRGB);
 	#else
 		// Mode 0: Use engine's FilmToneMap (ACES Academy Color) as default
 		return FilmToneMap(ColorAP1);

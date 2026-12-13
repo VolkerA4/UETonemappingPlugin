@@ -2,15 +2,20 @@
   "FileVersion": 3,
   "Version": 1,
   "VersionName": "1.0",
-  "FriendlyName": "Combine LUTs Override",
+  "FriendlyName": "Tonemapping Plugin V",
   "Description": "Replaces Engine/Shaders/Private/PostProcessCombineLUTs.usf with a custom version.",
   "Category": "Rendering",
   "CanContainContent": false,
   "Modules": [
     {
-      "Name": "CombineLUTsOverride",
+      "Name": "TonemappingPluginV",
       "Type": "Runtime",
       "LoadingPhase": "PostConfigInit"
+    },
+    {
+      "Name": "TonemappingPluginVEditor",
+      "Type": "Editor",
+      "LoadingPhase": "Default"
     }
   ]
 }
